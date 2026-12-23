@@ -1,0 +1,56 @@
+.page {
+  color: #191431;
+  background: #fff;
+  font: 500 1.1rem/1.55 Arial, sans-serif;
+}
+.page section { padding: clamp(3rem, 6vw, 6rem) max(6vw, calc((100% - 1240px) / 2)); }
+.hero {
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  align-items: center;
+  gap: 3vw;
+  background: linear-gradient(115deg, #f7f1ff, #decaff);
+}
+.page .label {
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+.page :is(h1,h2,h3) { font-weight: 900; letter-spacing: -.055em; line-height: 1.01; text-wrap: balance; }
+.page h1 { font-size: clamp(2.7rem, 5.15vw, 4.6rem); }
+.page em { color: #6221bf; display: block; }
+.page h2 { font-size: clamp(2.25rem, 4.5vw, 4.1rem); }
+.page h3 { font-size: 1.65rem; margin-top: 1rem; }
+.page p { max-width: 52ch; margin-top: 1rem; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6rem;
+  background: #1c1538;
+  color: white;
+  padding: .85rem 1.6rem;
+  margin-top: 1.6rem;
+  font-weight: 700;
+  border-radius: 3rem;
+}
+.button:hover { background: #6221bf; }
+.page a:focus-visible { outline: 3px solid #ad1463; outline-offset: 4px; }
+.art { position: relative; }
+.art::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; background: #ffda55; }
+.art img { position: relative; width: 100%; height: auto; transform: rotate(-6deg); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-top: 2.5rem; }
+.steps article { border-top: 3px solid #ff7842; padding-top: 1rem; }
+.steps article:nth-child(2) { border-color: #fa4195; }
+.steps article:last-child { border-color: #7540ec; }
+.steps b { color: #6924bf; }
+.apply { text-align: center; background: #ffe4ee; scroll-margin-top: 6rem; }
+.apply p { margin-inline: auto; }
+.apply small { display: block; margin-top: 1rem; overflow-wrap: anywhere; }
+.apply small a { text-decoration: underline; }
+@media (max-width: 760px) {
+  .hero, .steps { grid-template-columns: 1fr; gap: 2rem; }
+  .art { width: min(80%, 320px); margin: auto; }
+  .page h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
+}
