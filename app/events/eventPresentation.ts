@@ -35,7 +35,18 @@ export type DiscoveryEvent = {
   isFeatured?: boolean;
 };
 
-export function getEventCategory(event: DiscoveryEvent) {
+// Preview listings have no database ID and cannot be passed to save or checkout.
+export type Listing = DiscoveryEvent | (Omit<DiscoveryEvent, "_id"> & {
+  _id: undefined;
+  previewKey: string;
+  isDemo: true;
+});
+
+export function listingHref(event: Listing) {
+  return event._id === undefined ? `/preview-event/${event.previewKey}` : `/events/${event._id}`;
+}
+
+export function getEventCategory(event: Listing) {
   return event.category?.trim() || "Experience";
 }
 
@@ -85,15 +96,15 @@ export function isEventUpcoming(
   return !Number.isFinite(timestamp) || timestamp >= referenceTime;
 }
 
-export function formatEventDate(event: DiscoveryEvent) {
+export function formatEventDate(event: Listing) {
   return attendeeEventDate(event);
 }
 
-export function getEventLocation(event: DiscoveryEvent) {
+export function getEventLocation(event: Listing) {
   return attendeeVenue(event);
 }
 
-export function isTonight(event: DiscoveryEvent) {
+export function isTonight(event: Listing) {
   const timestamp = getEventTimestamp(event);
   if (!Number.isFinite(timestamp)) return false;
 
@@ -106,7 +117,7 @@ export function isTonight(event: DiscoveryEvent) {
   );
 }
 
-export function isThisWeekend(event: DiscoveryEvent) {
+export function isThisWeekend(event: Listing) {
   const timestamp = getEventTimestamp(event);
   if (!Number.isFinite(timestamp)) return false;
 
@@ -122,7 +133,7 @@ export function isThisWeekend(event: DiscoveryEvent) {
   return eventDate >= start && eventDate < end;
 }
 
-export function matchesCollection(event: DiscoveryEvent, collection: string) {
+export function matchesCollection(event: Listing, collection: string) {
   if (collection === "all") return true;
   if (collection === "weekend") return isThisWeekend(event);
 
@@ -152,7 +163,7 @@ export function matchesCollection(event: DiscoveryEvent, collection: string) {
   return true;
 }
 
-export function discoveryScore(event: DiscoveryEvent) {
+export function discoveryScore(event: Listing) {
   const sold = event.ticketsSold ?? 0;
   const total = event.totalTickets ?? 0;
   const ratio = total > 0 ? sold / total : 0;

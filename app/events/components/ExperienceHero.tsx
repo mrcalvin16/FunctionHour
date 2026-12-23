@@ -4,7 +4,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { getDiscoveryCityOptions } from "@/lib/discoveryCities";
 import ExperienceUniverse from "./ExperienceUniverse";
-import { getEventCategory, type DiscoveryEvent } from "../eventPresentation";
+import { getEventCategory, type Listing } from "../eventPresentation";
 
 type EventsView = "all" | "mine";
 export type QuickFilter = "" | "tonight" | "weekend" | "free";
@@ -18,7 +18,7 @@ type ExperienceHeroProps = {
   setCity: (city: string) => void;
   view: EventsView;
   setView: Dispatch<SetStateAction<EventsView>>;
-  events: DiscoveryEvent[];
+  events: Listing[];
   quickFilter: QuickFilter;
   setQuickFilter: Dispatch<SetStateAction<QuickFilter>>;
   presentation?: "universe" | "directory";

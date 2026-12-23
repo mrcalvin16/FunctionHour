@@ -1,9 +1,9 @@
 "use client";
 
-import { matchesCollection, type DiscoveryEvent } from "../eventPresentation";
+import { matchesCollection, type Listing } from "../eventPresentation";
 
 type DiscoveryCollectionsProps = {
-  events: DiscoveryEvent[];
+  events: Listing[];
   activeCollection: string;
   onSelect: (value: string) => void;
 };

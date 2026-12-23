@@ -2,10 +2,10 @@
 
 import { Id } from "@/convex/_generated/dataModel";
 import DiscoveryEventCard from "./DiscoveryEventCard";
-import type { DiscoveryEvent } from "../eventPresentation";
+import { listingHref, type Listing } from "../eventPresentation";
 
 type EventGridProps = {
-  events: DiscoveryEvent[];
+  events: Listing[];
   savedEventIds: Id<"events">[];
   onToggleSave: (eventId: Id<"events">) => void;
 };
@@ -39,10 +39,10 @@ export default function EventGrid({
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {events.map((event) => (
           <DiscoveryEventCard
-            key={event._id}
+            key={listingHref(event)}
             event={event}
-            isSaved={savedEventIds.includes(event._id)}
-            onToggleSave={() => onToggleSave(event._id)}
+            isSaved={event._id !== undefined && savedEventIds.includes(event._id)}
+            onToggleSave={() => { if (event._id !== undefined) onToggleSave(event._id); }}
           />
         ))}
       </div>

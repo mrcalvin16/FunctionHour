@@ -1,6 +1,6 @@
 "use client";
 
-import DemoCalendar from "./events/components/DemoCalendar";
+import { previewListings, searchText } from "./events/components/DemoCalendar";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -16,12 +16,12 @@ import Footer from "@/components/Footer";
 import ExperienceHero, { type QuickFilter } from "./events/components/ExperienceHero";
 import EventGrid from "./events/components/EventGrid";
 import TrendingCarousel from "./events/components/TrendingCarousel";
-import { discoveryScore, getEventCategory, isEventUpcoming, isThisWeekend, isTonight, type DiscoveryEvent } from "./events/eventPresentation";
+import { discoveryScore, getEventCategory, isEventUpcoming, isThisWeekend, isTonight, formatEventDate, type Listing, type DiscoveryEvent } from "./events/eventPresentation";
 
-function matches(event: DiscoveryEvent, search: string, category: string, city: string) {
-  const searchable = [event.name, event.description, getEventCategory(event), event.location, event.venueName, event.venueAddress, event.city, event.state, event.dateString]
+function matches(event: Listing, search: string, category: string, city: string) {
+  const searchable = [event.name, event.description, getEventCategory(event), event.location, event.venueName, event.venueAddress, event.city, event.state, event.dateString, formatEventDate(event)]
     .filter(Boolean).join(" ").toLowerCase();
-  return (!search.trim() || searchable.includes(search.trim().toLowerCase())) &&
+  return (!search.trim() || searchText(searchable).includes(searchText(search))) &&
     (category === "All" || getEventCategory(event).toLowerCase() === category.toLowerCase()) &&
     matchesDiscoveryCity(event, city);
 }
@@ -38,7 +38,7 @@ export default function HomePage() {
   const toggleSaved = useMutation(api.savedEvents.toggleSavedEvent);
 
   const displayedEvents = useMemo(() => {
-    const source = (view === "mine" ? myEvents ?? [] : events ?? []) as DiscoveryEvent[];
+    const source = (view === "mine" ? myEvents ?? [] : [...(events ?? []), ...previewListings]) as Listing[];
     return source.filter((event) => isEventUpcoming(event))
       .filter((event) => matches(event, search, category, city))
       .filter((event) => quickFilter === "free" ? Number(event.startingPrice ?? event.price ?? 0) <= 0 : quickFilter === "tonight" ? isTonight(event) : quickFilter === "weekend" ? isThisWeekend(event) : true)
@@ -55,21 +55,19 @@ export default function HomePage() {
       <DiscoveryNav />
       <HolidayPartyWelcome />
 
-      <ExperienceHero search={search} setSearch={setSearch} category={category} setCategory={setCategory} city={city} setCity={setCity} view={view} setView={setView} events={((events ?? []) as DiscoveryEvent[]).filter((event) => isEventUpcoming(event))} quickFilter={quickFilter} setQuickFilter={setQuickFilter} />
+      <ExperienceHero search={search} setSearch={setSearch} category={category} setCategory={setCategory} city={city} setCity={setCity} view={view} setView={setView} events={[...(events ?? []), ...previewListings].filter((event) => isEventUpcoming(event))} quickFilter={quickFilter} setQuickFilter={setQuickFilter} />
 
       <p role="status" className="sr-only">{events === undefined ? "Loading events" : `${displayedEvents.length} matching event${displayedEvents.length === 1 ? "" : "s"}`}</p>
       {events === undefined ? (
         <section className="mx-auto max-w-[1240px] px-5 py-20 text-center text-zinc-600">Loading events…</section>
       ) : displayedEvents.length > 0 ? (
         <>
-          <TrendingCarousel city={city} events={displayedEvents.slice(0, 6)} savedEventIds={savedEventIds} onToggleSave={toggleSavedEvent} />
+          <TrendingCarousel city={city} events={displayedEvents.filter((event): event is DiscoveryEvent => event._id !== undefined).slice(0, 6)} savedEventIds={savedEventIds} onToggleSave={toggleSavedEvent} />
           <EventGrid events={displayedEvents} savedEventIds={savedEventIds} onToggleSave={toggleSavedEvent} />
         </>
       ) : (
         <DiscoveryEmptyState city={city} onReset={() => { setSearch(""); setCategory("All"); setCity("All Cities"); setView("all"); setQuickFilter(""); }} />
       )}
-
-      {view === "all" && <DemoCalendar search={search} city={city} category={category} quickFilter={quickFilter} />}
 
       <section className="border-y border-zinc-200 bg-white px-5 py-12 text-center">
         <h2 className="text-3xl font-black">Want the full discovery experience?</h2>
