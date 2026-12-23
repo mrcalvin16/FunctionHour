@@ -1,5 +1,7 @@
 "use client";
 
+import DemoCalendar from "./events/components/DemoCalendar";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
@@ -66,6 +68,8 @@ export default function HomePage() {
       ) : (
         <DiscoveryEmptyState city={city} onReset={() => { setSearch(""); setCategory("All"); setCity("All Cities"); setView("all"); setQuickFilter(""); }} />
       )}
+
+      {view === "all" && <DemoCalendar search={search} city={city} category={category} quickFilter={quickFilter} />}
 
       <section className="border-y border-zinc-200 bg-white px-5 py-12 text-center">
         <h2 className="text-3xl font-black">Want the full discovery experience?</h2>

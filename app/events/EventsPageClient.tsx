@@ -1,5 +1,7 @@
 "use client";
 
+import DemoCalendar from "./components/DemoCalendar";
+
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -157,6 +159,8 @@ export default function EventsPageClient({ initialEvents }: { initialEvents: Dis
           setActiveCollection("all"); setView("all"); setQuickFilter("");
         }} />
       )}
+
+      {view === "all" && activeCollection === "all" && <DemoCalendar search={search} city={city} category={category} quickFilter={quickFilter} />}
 
       <DiscoveryCollections
         events={upcomingEvents}
