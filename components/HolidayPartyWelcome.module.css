@@ -1,0 +1,98 @@
+.wrap { padding: 6px 12px; background: #fffaf7; }
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 760px;
+  min-height: 94px;
+  margin: auto;
+  padding: 4px 54px 4px 8px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 10% 110%, #9951f5, transparent 55%),
+    linear-gradient(115deg, #4d2193, #241044 70%, #44217d);
+}
+.banner h2 {
+  flex: 1;
+  font-size: clamp(17px, 2.5vw, 22px);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  color: white;
+  text-wrap: balance;
+}
+.chev {
+  width: 86px;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: url('/chev-holiday-wave.webp') 0 center / 1600% 100% no-repeat;
+}
+.snow, .snow::after {
+  position: absolute;
+  inset: -80px -22px 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 18px 12px, #fff9 1px, transparent 2px),
+    radial-gradient(circle at 67px 49px, #fff7 1.5px, transparent 2px);
+  background-size: 111px 80px;
+}
+.snow::after {
+  content: "";
+  background-size: 159px 80px;
+  opacity: .65;
+  left: 15px;
+}
+.banner a.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  min-height: 44px;
+  border-radius: 30px;
+  background: white;
+  color: #502099 !important;
+  font-size: 14px;
+  font-weight: 800;
+}
+.banner a.cta:hover { background: #f4eaff; }
+.banner button {
+  position: absolute;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+}
+.banner button:hover { background: #ffffff24; }
+.banner :focus-visible { outline: 2px solid #ffd571; outline-offset: 1px; }
+.close { top: 3px; }
+.replay { bottom: 3px; }
+@keyframes wave { to { background-position: 100% center; } }
+@keyframes drift { to { transform: translateY(80px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .play .chev { animation: wave 1.76s steps(15) 2; }
+  .play .snow { animation: drift 4s linear; }
+  .play .snow::after { animation: drift 2s linear 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner .replay { display: none; }
+}
+@media (max-width: 620px) {
+  .banner {
+    display: grid;
+    grid-template-columns: clamp(56px, 19vw, 80px) 1fr;
+    gap: 3px 8px;
+    padding: 10px 48px 10px 6px;
+  }
+  .banner > div { grid-row: span 2; }
+  .chev { width: 100%; }
+  .banner h2 { font-size: 16px; }
+  .banner a.cta { max-width: 100%; }
+  .banner a.cta { justify-self: start; font-size: 12px; padding: 0 10px; gap: 3px; }
+}
