@@ -72,7 +72,7 @@ export default function PrivacyPage() {
             <p>
               We use providers that support identity, hosting, databases, payments,
               analytics, communications, and AI features. These may include Clerk,
-              Convex, Stripe, Vercel, and OpenAI. They process information under their applicable terms and
+              Convex, Stripe, Vercel, Google (Tag Manager), and OpenAI. They process information under their applicable terms and
               privacy commitments.
             </p>
           ),
@@ -94,13 +94,13 @@ export default function PrivacyPage() {
             <>
               <p>
                 Use Manage Cookie Preferences in the site footer to turn off
-                optional event-view analytics, or choose Do Not Sell or Share My
+                optional site and event analytics, or choose Do Not Sell or Share My
                 Personal Information. The choice is saved in this browser and stops
-                future event-view analytics from this browser. It does not remove
+                future site and event analytics from this browser. It does not remove
                 activity already recorded or change essential account, ticketing,
                 payment, fraud-prevention, or security processing.
                 We also honor a browser Global Privacy Control signal by turning
-                off optional event-view analytics in that browser.
+                off optional site and event analytics in that browser.
               </p>
               <p>
                 You may also request access to, correction of, or deletion of

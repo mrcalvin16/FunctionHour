@@ -55,7 +55,7 @@ export default function PrivacyPreferences() {
     savePrivacyPreferences(preferences);
     setSavedMessage(
       mode === "opt-out"
-        ? "Your opt-out is saved for this browser. Future event-view analytics are disabled here."
+        ? "Your opt-out is saved for this browser. Future site and event analytics are disabled here."
         : "Your privacy preferences are saved for this browser.",
     );
     setOpen(false);
@@ -109,9 +109,9 @@ export default function PrivacyPreferences() {
             </div>
 
             <p id="privacy-preferences-description" className="mt-4 text-sm leading-6 text-zinc-300">
-              Choose how Function Hour uses optional event-view analytics in this browser. Essential account, ticketing, payment, fraud-prevention, and security functions remain on.
+              Choose how Function Hour uses optional site and event analytics in this browser. Essential account, ticketing, payment, fraud-prevention, and security functions remain on.
             </p>
-            {globalControl && <p className="mt-3 rounded-xl border border-violet-300/40 bg-violet-400/10 p-3 text-sm text-white">Your browser sends a Global Privacy Control signal. Optional event-view analytics are off while this signal is active.</p>}
+            {globalControl && <p className="mt-3 rounded-xl border border-violet-300/40 bg-violet-400/10 p-3 text-sm text-white">Your browser sends a Global Privacy Control signal. Optional site and event analytics are off while this signal is active.</p>}
 
             <div className="mt-6 space-y-4">
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -125,9 +125,9 @@ export default function PrivacyPreferences() {
                   className="mt-1 h-4 w-4 accent-violet-500"
                 />
                 <span>
-                  <span className="block font-bold">Optional event-view analytics</span>
+                  <span className="block font-bold">Optional site and event analytics</span>
                   <span className="mt-1 block text-sm leading-5 text-zinc-400">
-                    Allow event-page views to be included in organizer traffic reports.
+                    Allow site analytics via Google Tag Manager and event views in organizer reports. Turning this off reloads the page.
                   </span>
                 </span>
               </label>
@@ -148,14 +148,14 @@ export default function PrivacyPreferences() {
                 <span>
                   <span className="block font-bold">Do not sell or share my personal information</span>
                   <span className="mt-1 block text-sm leading-5 text-zinc-400">
-                    Save this choice in this browser and turn off optional event-view analytics here.
+                    Save this choice in this browser and turn off optional site and event analytics here.
                   </span>
                 </span>
               </label>
             </div>
 
             <p className="mt-4 text-xs leading-5 text-zinc-500">
-              This browser setting stops future event-view analytics here; it does not remove data already recorded or submit an account-level request. To request access to or deletion of account information, email{" "}
+              This browser setting stops future site and event analytics here; it does not remove data already recorded or submit an account-level request. To request access to or deletion of account information, email{" "}
               <a
                 href="mailto:operations@functionhour.com?subject=Personal%20information%20privacy%20request"
                 className="font-semibold text-orange-300 underline underline-offset-2 hover:text-orange-200"
