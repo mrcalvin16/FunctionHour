@@ -1,3 +1,4 @@
+import { googleTagManager } from "@/lib/googleTagManager";
 import CtaTracker from "@/components/CtaTracker";
 import VisitorTracker from "@/components/VisitorTracker";
 import type { Metadata } from "next";
@@ -82,6 +83,9 @@ export default function RootLayout({
       }}
     >
       <html lang="en" className="light" suppressHydrationWarning>
+        <head>
+          <script id="functionhour-gtm" dangerouslySetInnerHTML={{ __html: googleTagManager }} />
+        </head>
         <body>
           <SkipToMainContent />
           <ConvexClientProvider>
