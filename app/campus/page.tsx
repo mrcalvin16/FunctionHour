@@ -27,7 +27,7 @@ export default function CampusPage() {
           <div>
             <p className={styles.label}>FunctionHour Campus Crew</p>
             <h1>Your connections. <em>Your rewards.</em></h1>
-            <p>Know who’s behind the next campus event? Introduce them to FunctionHour and earn gift cards for qualifying referrals.</p>
+            <p>Know who’s behind the next campus event? Earn a $25 gift card for each new organizer whose first event qualifies.</p>
             <a className={styles.button} href="#apply">Get started <span aria-hidden="true">↗</span></a>
           </div>
           <div className={styles.art}>
@@ -51,10 +51,33 @@ export default function CampusPage() {
             </article>
             <article>
               <b>03</b>
-              <h3>Earn a gift card.</h3>
-              <p>After the organizer runs their first qualifying paid event, our team verifies the referral and emails you a gift card. Signing up alone doesn’t earn a reward.</p>
+              <h3>Earn your reward.</h3>
+              <p>Once the event is over, our team checks the referral and ticket count. We’ll email your gift card after verification.</p>
             </article>
           </div>
+        </section>
+        <section className={styles.rewards} aria-labelledby="rewards">
+          <p className={styles.label}>Spring 2027 · Gift card rewards</p>
+          <h2 id="rewards">How your rewards add up</h2>
+          <p>Each new organizer counts once. Their first completed FunctionHour event must have at least <strong>50 paid tickets after refunds</strong>. Free and refunded tickets don’t count.</p>
+          <div className={styles.steps}>
+            <article>
+              <b>Each qualifying organizer</b>
+              <h3>$25 gift card</h3>
+              <p>Keep earning $25 per qualifying organizer, even after your tenth.</p>
+            </article>
+            <article>
+              <b>5 qualifying organizers</b>
+              <h3>$50 bonus</h3>
+              <p>Five referrals earn $125. Your first bonus brings you to <strong>$175 total</strong>.</p>
+            </article>
+            <article>
+              <b>10 qualifying organizers</b>
+              <h3>$100 bonus</h3>
+              <p>Ten referrals earn $250. With both bonuses, that’s <strong>$400 total</strong>.</p>
+            </article>
+          </div>
+          <p className={styles.terms}>You can earn both bonuses once each per semester. Your count resets at the start of each semester.</p>
         </section>
         <section className={styles.apply} id="apply">
           <p className={styles.label}>Campus Crew · Spring 2027</p>
