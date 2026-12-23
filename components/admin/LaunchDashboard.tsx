@@ -1,33 +1,85 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-type Overview = {
-  sessionEstimate: number; pageViews: number; activeSessions30m: number;
-  registrations: number; organizers: number; supportRequests: number;
-  negativeSignals: number; unresolvedNegative: number; urgent: number; limited: boolean;
-  funnel: { browseClicks: number; signupClicks: number; createEventClicks: number; ticketClicks: number; checkoutOrders: number; createdEvents: number; publishedEvents: number; publishingOrganizers: number; organizerActivationRate: number | null };
-  recentCreatedEvents: { id: string; name: string; city: string; state: string; createdAt: number }[];
-  eventsByCity: { city: string; count: number }[];
-  productFeedback: { id: string; message: string; status: string; createdAt: number }[];
-  daily: { date: string; visits: number; signups: number }[];
-  recentNegative: { id: string; category: string; message: string; priority: string; status: string; createdAt: number }[];
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "@/convex/_generated/api";
+
+type Overview = FunctionReturnType<typeof api.platformActivity.launchOverview> & {
+  engagement: FunctionReturnType<typeof api.platformActivity.watchEngagement>;
 };
+const money = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+function Rankings({ title, rows }: { title: string; rows: { label: string; count: number }[] }) {
+  return <section className="rounded-2xl border bg-white p-5">
+    <h2 className="mb-4 text-lg font-bold">{title}</h2>
+    {!rows.length && <p className="text-sm text-zinc-500">No activity in this period.</p>}
+    {rows.map(row => <div key={row.label} className="mb-3">
+      <div className="flex justify-between gap-4 text-sm"><span className="break-words">{row.label}</span><b>{row.count}</b></div>
+      <div className="mt-1 h-1.5 rounded-full bg-violet-50"><div className="h-full rounded-full bg-violet-500" style={{width: row.count / rows[0].count * 100 + "%"}} /></div>
+    </div>)}
+  </section>;
+}
+
+function Performance({ data }: { data: Overview }) {
+  const { commerce: sales, engagement: merch, audience } = data;
+  const [metric, setMetric] = useState<"visits" | "signups" | "events" | "orders" | "tickets" | "gross">("visits");
+  const peak = Math.max(1, ...data.daily.map(day => day[metric]));
+  const labels = ["UTC", "Sessions", "Signups", "Events", "Orders", "Tickets", "Gross USD"];
+  const csv = [labels, ...data.daily.map(d => [d.date, d.visits, d.signups, d.events, d.orders, d.tickets, d.gross.toFixed(2)])].map(row => row.join(",")).join("\n");
+  return <>
+    <section className="rounded-3xl bg-zinc-950 p-6 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Sales & attendance</h2>
+        <Link href="/admin/orders" className="text-sm font-semibold text-violet-200">Review orders →</Link></div>
+      <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4">
+        {([["Ticket order gross", money(sales.gross)], ["Platform fees recorded", money(sales.fees)], ["Ticket refunds", money(sales.refunds)], ["Average ticket order", sales.orders ? money(sales.gross / sales.orders) : "—"],
+          ["Ticket orders", sales.orders], ["Tickets ordered", sales.tickets], ["Open ticket disputes", sales.disputes], ["Check-in scans (guests)", merch.checkIns],
+          ["Merch gross", money(merch.gross)], ["Merch refunds", money(merch.refunds)], ["Merch orders", merch.merchOrders], ["Merch units", merch.units]] as const).map(([label,value]) =>
+          <div key={label}><p className="text-xs text-zinc-300">{label}</p><p className="mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl">{value}</p></div>)}
+      </div>
+      <p className="mt-5 text-xs leading-5 text-zinc-300">USD purchases by payment date, including orders later refunded. Refunds reflect those orders to date. Fees are before costs and adjustments. Check-ins count recorded admissions, including repeat scans. {sales.missingFees > 0 && `Fee data missing on ${sales.missingFees} orders.`}</p>
+    </section>
+    <Performance data={data} />
+    <section className="rounded-2xl border bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Activity over time</h2>
+        <a download={data.limited || merch.limited ? "FunctionHour-partial.csv" : "FunctionHour-trend.csv"} href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)} className="text-sm font-bold text-violet-700">Export trend CSV ↓</a></div>
+      <div className="my-4 flex flex-wrap gap-2">{(["visits","signups","events","orders","tickets","gross"] as const).map((key,i) =>
+        <button key={key} aria-pressed={metric === key} onClick={() => setMetric(key)} className="rounded-full border px-3 py-1 text-sm aria-pressed:bg-violet-700 aria-pressed:text-white">{labels[i+1]}</button>)}</div>
+      <div className="flex h-32 items-end gap-1 border-b">{data.daily.map(day => <div key={day.date} title={day.date + " · " + (metric === "gross" ? money(day.gross) : day[metric])} className="flex-1 rounded-t bg-violet-500 hover:bg-orange-500" style={{height: day[metric] / peak * 100 + "%"}} />)}</div>
+      <p className="mt-2 flex justify-between text-xs text-zinc-500"><span>{data.daily[0]?.date}</span><span>UTC · {data.daily[0]?.date.length === 7 ? "months with activity" : "calendar days"}</span><span>{data.daily[data.daily.length-1]?.date}</span></p>
+      <div className="mt-5 max-h-64 overflow-auto"><table className="w-full whitespace-nowrap text-right text-sm"><thead className="sticky top-0 bg-zinc-50"><tr>{labels.map(label => <th className="p-2" key={label}>{label}</th>)}</tr></thead>
+        <tbody>{[...data.daily].reverse().map(day => <tr key={day.date} className="border-t">{[day.date,day.visits,day.signups,day.events,day.orders,day.tickets,money(day.gross)].map((v,i) => <td className="p-2" key={i}>{v}</td>)}</tr>)}</tbody></table></div>
+    </section>
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Rankings title="Session entry pages" rows={audience.landing} />
+      <Rankings title="Event views by source" rows={merch.sources} />
+      <Rankings title="Most viewed event titles" rows={merch.popular} />
+    </div>
+    <section className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold">Top events by ticket gross</h2>
+      {!sales.top.length && <p className="mt-3 text-sm text-zinc-500">No paid ticket orders in this period.</p>}
+      {sales.top.map((event,i) => <div key={i} className="mt-3 flex flex-wrap justify-between gap-3 border-t pt-3 text-sm"><strong>{event.name}</strong><span>{event.tickets} tickets · {money(event.gross)}</span></div>)}
+    </section>
+  </>;
+}
+
 export default function LaunchDashboard() {
-  const [days, setDays] = useState(7);
+  const [days, setDays] = useState(0);
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const latest = useRef(0);
   const refresh = useCallback(async (signal?: AbortSignal) => {
+    const requestId = ++latest.current;
     setLoading(true);
     try {
       const response = await fetch(`/api/admin/launch?days=${days}`, { cache: "no-store", signal });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unavailable");
+      if (signal?.aborted || latest.current !== requestId) return;
       setData(result); setError("");
     } catch (cause) {
-      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : "Unable to load dashboard");
-    } finally { if (!signal?.aborted) setLoading(false); }
+      if (!signal?.aborted && latest.current === requestId) setError(cause instanceof Error ? cause.message : "Unable to load dashboard");
+    } finally { if (!signal?.aborted && latest.current === requestId) setLoading(false); }
   }, [days]);
   useEffect(() => {
     const controller = new AbortController();
@@ -41,21 +93,21 @@ export default function LaunchDashboard() {
     ["Active in last 30 min", data.activeSessions30m],
     ["New registrations", data.registrations],
     ["New organizers", data.organizers],
-    ["Support requests", data.supportRequests],
+    ["Onboarded new accounts", data.audience.onboarded], ["New accounts verified as hosts", data.audience.verified], ["New accounts with Stripe Connect", data.audience.connected], ["Real event views", data.engagement.views], ["Support requests", data.supportRequests],
     ["Potential negative feedback", data.negativeSignals],
     ["Unresolved negative reports", data.unresolvedNegative],
   ] : [];
   return <div className="space-y-7 text-zinc-900">
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Launch operations</p>
-        <h1 className="mt-2 text-3xl font-bold">Launch watchtower</h1>
-        <p className="mt-2 text-sm text-zinc-700">Visitor activity, new accounts and early warning signals. Auto-refreshes every minute.</p></div>
+      <div><p className="text-xs font-bold uppercase tracking-widest text-violet-700">FunctionHour · Operations</p>
+        <h1 className="mt-2 text-3xl font-bold">Total Watcher</h1>
+        <p className="mt-2 text-sm text-zinc-700">Updates every minute. {data && "Last updated " + new Date(data.asOf).toLocaleString()}</p></div>
       <div className="flex items-center gap-2"><label htmlFor="launch-range" className="text-sm font-semibold">Period</label>
-        <select id="launch-range" className="rounded-lg border p-2" value={days} onChange={e => setDays(Number(e.target.value))}>
-          <option value={1}>24 hours</option><option value={7}>7 days</option><option value={30}>30 days</option>
-        </select><button onClick={() => void refresh()} className="rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white">Refresh</button></div>
+        <select id="launch-range" className="rounded-lg border p-2" value={days} onChange={e => { setData(null); setDays(Number(e.target.value)); }}>
+          <option value={0}>All time</option><option value={90}>90 days</option><option value={1}>24 hours</option><option value={7}>7 days</option><option value={30}>30 days</option>
+        </select><button disabled={loading} onClick={() => void refresh()} className="rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white">Refresh</button></div>
     </div>
-    {loading && !data && <p>Loading launch metrics…</p>}
+    {loading && !data && <p>Loading platform metrics…</p>}
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
     {data && <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map(([name,value]) => <div key={name} className="rounded-2xl border bg-white p-5"><p className="text-sm font-semibold text-zinc-600">{name}</p><p className="mt-2 text-3xl font-bold">{value}</p></div>)}
@@ -63,13 +115,13 @@ export default function LaunchDashboard() {
     {data.urgent > 0 && <div role="status" className="rounded-xl border border-red-300 bg-red-50 p-4 font-semibold text-red-800">
       {data.urgent} urgent unresolved support {data.urgent === 1 ? "case" : "cases"} need attention. <Link href="/admin/support" className="underline">Review cases</Link>
     </div>}
-    {data.limited && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">High traffic: some totals are capped by reporting limits.</p>}
-    <p className="text-sm text-zinc-600">Visitor sessions are approximate, not unique people. Counts only include consented tracked sessions and begin after deployment. The 30-minute figure is recent activity, not a live concurrent-user count. Complaint categories are warning signals, not automated sentiment analysis.</p>
+    {(data.limited || data.engagement.limited) && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Partial data. Some tables reached their read limits. Rankings, trends and totals may be understated.</p>}
+    <p className="text-sm text-zinc-600">Sessions are estimates. Page views are cumulative for sessions first seen in this period. Counts only include consented tracked sessions and begin after deployment. The 30-minute figure is recent activity, not a live concurrent-user count. Complaint categories are warning signals, not automated sentiment analysis.</p>
     <section className="rounded-2xl border bg-white p-5">
       <h2 className="text-xl font-bold">Conversion signals</h2>
       <p className="mt-1 text-sm text-zinc-600">Period totals: clicks and completed purchases are different measurements, not a single deduplicated user funnel.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {([["Browse clicks", data.funnel.browseClicks], ["Signup clicks", data.funnel.signupClicks], ["Ticket intent clicks", data.funnel.ticketClicks], ["Paid orders", data.funnel.checkoutOrders]] as const).map(([label, value]) =>
+        {([["Browse clicks", data.funnel.browseClicks], ["Signup clicks", data.funnel.signupClicks], ["Ticket intent clicks", data.funnel.ticketClicks], ["Unrefunded ticket orders", data.funnel.checkoutOrders], ["Sign-in clicks", data.audience.signIns], ["Merch checkout clicks", data.audience.merchClicks]] as const).map(([label, value]) =>
           <div key={label} className="rounded-xl bg-zinc-50 p-4"><p className="text-sm text-zinc-600">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></div>)}
       </div>
     </section>
@@ -98,11 +150,7 @@ export default function LaunchDashboard() {
         {!data.productFeedback.length && <p className="py-4 text-zinc-600">No submitted feedback for this period.</p>}
       </div>
     </section>
-    <section className="rounded-2xl border bg-white p-5">
-      <h2 className="text-xl font-bold">Daily trend</h2>
-      <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="py-2">Date (UTC)</th><th>Visitor sessions</th><th>Registrations</th></tr></thead>
-        <tbody>{data.daily.map(day => <tr key={day.date} className="border-t"><td className="py-2">{day.date}</td><td>{day.visits}</td><td>{day.signups}</td></tr>)}</tbody></table></div>
-    </section>
+
     <section className="rounded-2xl border bg-white p-5"><div className="flex justify-between gap-3">
       <div><h2 className="text-xl font-bold">Potential negative feedback</h2><p className="mt-1 text-sm text-zinc-600">Refunds, payments, ticket problems, event reports and urgent requests submitted through Chev.</p></div>
       <Link className="font-semibold text-violet-700" href="/admin/support">Support inbox →</Link></div>
