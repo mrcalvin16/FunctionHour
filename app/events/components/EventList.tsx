@@ -5,11 +5,12 @@ import type { Id } from "@/convex/_generated/dataModel";
 import EventImage from "./EventImage";
 import { eventDisplayDate } from "@/lib/attendeeDisplay";
 import {
+  listingHref,
   formatEventDate,
   getTicketListingLabel,
   getEventCategory,
   getEventLocation,
-  type DiscoveryEvent,
+  type Listing,
 } from "../eventPresentation";
 
 export default function EventList({
@@ -17,7 +18,7 @@ export default function EventList({
   savedEventIds,
   onToggleSave,
 }: {
-  events: DiscoveryEvent[];
+  events: Listing[];
   savedEventIds: Id<"events">[];
   onToggleSave: (eventId: Id<"events">) => void;
 }) {
@@ -43,11 +44,11 @@ export default function EventList({
             const hasDate = Number.isFinite(timestamp);
             const date = hasDate ? new Date(timestamp) : null;
             const price = getTicketListingLabel(event);
-            const isSaved = savedEventIds.includes(event._id);
-            const href = `/events/${event._id}`;
+            const isSaved = event._id !== undefined && savedEventIds.includes(event._id);
+            const href = listingHref(event);
 
             return (
-              <article key={event._id} className="group grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 p-4 transition hover:bg-orange-50/50 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-5 sm:p-5 lg:grid-cols-[88px_112px_minmax(0,1.5fr)_minmax(0,1fr)_190px]">
+              <article key={href} className="group grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 p-4 transition hover:bg-orange-50/50 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-5 sm:p-5 lg:grid-cols-[88px_112px_minmax(0,1.5fr)_minmax(0,1fr)_190px]">
                 <div className="hidden text-center lg:block">
                   <span className="block text-[11px] font-black uppercase tracking-widest text-violet-700">
                     {date ? new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date) : "Date"}
@@ -66,7 +67,7 @@ export default function EventList({
                   <Link href={href} className="mt-1 block text-lg font-black leading-tight text-zinc-950 transition hover:text-orange-700 sm:text-xl">
                     {event.name || "Untitled event"}
                   </Link>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-zinc-600">{getEventCategory(event)}</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-zinc-600">{getEventCategory(event)}{event.isDemo && " · Demo"}</p>
                   <p className="mt-2 truncate text-sm text-zinc-600 lg:hidden">{getEventLocation(event)}</p>
                   <p className="mt-2 text-sm font-black text-zinc-950 lg:hidden">{price}</p>
                 </div>
@@ -76,7 +77,7 @@ export default function EventList({
                 <div className="col-span-2 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 lg:col-span-1 lg:justify-end lg:border-0 lg:pt-0">
                   <p className="hidden text-sm font-black text-zinc-950 lg:block">{price}</p>
                   <div className="flex items-center gap-2">
-                    <button
+                    {event._id !== undefined && <button
                       type="button"
                       aria-label={isSaved ? `Remove ${event.name || "event"} from saved` : `Save ${event.name || "event"}`}
                       aria-pressed={isSaved}
@@ -84,8 +85,8 @@ export default function EventList({
                       className="grid h-10 w-10 place-items-center rounded-full border border-zinc-300 text-xl text-zinc-900 transition hover:border-violet-500"
                     >
                       {isSaved ? "♥" : "♡"}
-                    </button>
-                    {event.hasMerch && (
+                    </button>}
+                    {event._id !== undefined && event.hasMerch && (
                       <Link href={`${href}/merch`} className="inline-flex min-h-10 items-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-black text-zinc-900 transition hover:border-orange-400 hover:text-orange-800">
                         Shop merch
                       </Link>

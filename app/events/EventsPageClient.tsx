@@ -1,6 +1,6 @@
 "use client";
 
-import DemoCalendar from "./components/DemoCalendar";
+import { previewListings, searchText } from "./components/DemoCalendar";
 
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
@@ -24,19 +24,19 @@ import {
   isThisWeekend,
   isTonight,
   matchesCollection,
-  type DiscoveryEvent,
+  formatEventDate, type Listing, type DiscoveryEvent,
 } from "./eventPresentation";
 
-function eventMatchesCategory(event: DiscoveryEvent, category: string) {
+function eventMatchesCategory(event: Listing, category: string) {
   if (category === "All") return true;
   return getEventCategory(event).toLowerCase() === category.toLowerCase();
 }
 
-function eventMatchesSearch(event: DiscoveryEvent, search: string) {
-  const query = search.trim().toLowerCase();
+function eventMatchesSearch(event: Listing, search: string) {
+  const query = searchText(search);
   if (!query) return true;
 
-  return [
+  return searchText([
     event.name,
     event.description,
     event.category,
@@ -46,11 +46,10 @@ function eventMatchesSearch(event: DiscoveryEvent, search: string) {
     event.city,
     event.state,
     event.dateString,
+    formatEventDate(event),
   ]
     .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-    .includes(query);
+    .join(" ")).includes(query);
 }
 
 export default function EventsPageClient({ initialEvents }: { initialEvents: DiscoveryEvent[] }) {
@@ -87,12 +86,12 @@ export default function EventsPageClient({ initialEvents }: { initialEvents: Dis
   }, [events]);
 
   const upcomingEvents = useMemo(
-    () => ((events ?? []) as DiscoveryEvent[]).filter((event) => isEventUpcoming(event)),
+    () => [...(events ?? []), ...previewListings].filter((event) => isEventUpcoming(event)),
     [events],
   );
 
   const displayedEvents = useMemo(() => {
-    const baseEvents = (view === "mine" ? myEvents ?? [] : events ?? []) as DiscoveryEvent[];
+    const baseEvents = (view === "mine" ? myEvents ?? [] : [...(events ?? []), ...previewListings]) as Listing[];
 
     return baseEvents
       .filter((event) => isEventUpcoming(event))
@@ -160,8 +159,6 @@ export default function EventsPageClient({ initialEvents }: { initialEvents: Dis
         }} />
       )}
 
-      {view === "all" && activeCollection === "all" && <DemoCalendar search={search} city={city} category={category} quickFilter={quickFilter} />}
-
       <DiscoveryCollections
         events={upcomingEvents}
         activeCollection={activeCollection}
@@ -175,7 +172,7 @@ export default function EventsPageClient({ initialEvents }: { initialEvents: Dis
           requestAnimationFrame(() => document.getElementById("event-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
         }}
       />
-      <LiveMapSection nearbyCount={displayedEvents.length} />
+      <LiveMapSection nearbyCount={displayedEvents.filter(event => event._id !== undefined).length} />
       <FeaturedHosts organizerStats={organizerStats} />
 
       <Footer />

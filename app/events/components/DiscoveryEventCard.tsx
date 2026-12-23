@@ -3,9 +3,9 @@
 import Link from "next/link";
 import EventImage from "./EventImage";
 import { eventDisplayDate } from "@/lib/attendeeDisplay";
-import { getTicketListingLabel, getEventCategory, getEventLocation, type DiscoveryEvent } from "../eventPresentation";
+import { listingHref, getTicketListingLabel, getEventCategory, getEventLocation, type Listing } from "../eventPresentation";
 
-type CardEvent = DiscoveryEvent & {
+type CardEvent = Listing & {
   organizerName?: string;
   hostName?: string;
   creatorName?: string;
@@ -61,7 +61,7 @@ export default function DiscoveryEventCard({
     <article className="group relative overflow-hidden rounded-[1.65rem] border border-zinc-200 bg-white shadow-[0_12px_36px_rgba(24,24,27,0.07)] transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_20px_50px_rgba(24,24,27,0.12)]">
       <div className="relative h-[230px] overflow-hidden bg-zinc-900">
         <Link
-          href={`/events/${event._id}`}
+          href={listingHref(event)}
           aria-label={`View ${event.name}`}
           className="block h-full"
         >
@@ -74,7 +74,7 @@ export default function DiscoveryEventCard({
 
         <div className="pointer-events-none absolute left-4 top-4 flex max-w-[calc(100%-5rem)] flex-wrap gap-2">
           <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-white ">
-            {category}
+            {category}{event.isDemo && " · Demo"}
           </span>
 
           {event.isFeatured && (
@@ -84,7 +84,7 @@ export default function DiscoveryEventCard({
           )}
         </div>
 
-        <button
+        {event._id !== undefined && <button
           type="button"
           aria-label={isSaved ? `Remove ${event.name} from saved events` : `Save ${event.name}`}
           aria-pressed={isSaved}
@@ -107,7 +107,7 @@ export default function DiscoveryEventCard({
           >
             {isSaved ? "♥" : "♡"}
           </span>
-        </button>
+        </button>}
 
         <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
           <div className="discovery-event-schedule max-w-[72%] rounded-xl border border-violet-200 bg-white px-3 py-2 text-zinc-950 shadow-lg ">
@@ -128,7 +128,7 @@ export default function DiscoveryEventCard({
       </div>
 
       <div className="p-5">
-        <Link href={`/events/${event._id}`} className="block">
+        <Link href={listingHref(event)} className="block">
           <h3 className="line-clamp-2 min-h-[58px] text-[1.35rem] font-black leading-[1.18] tracking-[-0.035em] text-zinc-950 transition group-hover:text-orange-700">
             {event.name}
           </h3>
@@ -178,12 +178,12 @@ export default function DiscoveryEventCard({
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {event.hasMerch && (
+            {event._id !== undefined && event.hasMerch && (
               <Link href={`/events/${event._id}/merch`} aria-label={`Shop merchandise for ${event.name}`} className="inline-flex items-center rounded-full border border-zinc-300 bg-white px-4 py-3 text-xs font-black text-zinc-900 transition hover:border-orange-400 hover:text-orange-800">
                 Shop merch
               </Link>
             )}
-            <Link href={`/events/${event._id}`} className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-xs font-black text-white transition duration-200 hover:scale-[1.02] hover:bg-zinc-800 active:scale-95">
+            <Link href={listingHref(event)} className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-xs font-black text-white transition duration-200 hover:scale-[1.02] hover:bg-zinc-800 active:scale-95">
               View event <span aria-hidden="true">→</span>
             </Link>
           </div>
