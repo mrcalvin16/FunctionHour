@@ -34,7 +34,8 @@ export default async function OrganizerReferral({
         <section className={styles.apply}>
           <p className={styles.label}>FunctionHour Campus Crew</p>
           <h1>Hosting your first event?</h1>
-          <p>Before publishing, email us your event details with the code <strong>{code}</strong>. The student who shared this link may earn a gift card if we verify their referral and your event qualifies.</p>
+          <p>Before publishing, email us your event details with the code <strong>{code}</strong>. The student who shared this link can earn a $25 gift card and progress toward semester bonuses if you’re a new organizer and we verify the referral.</p>
+          <p>Your first completed FunctionHour event must have at least 50 paid tickets after refunds. <Link href="/campus#rewards"><u>See referral rewards</u></Link></p>
           <a className={styles.button} href={`mailto:operations@functionhour.com?subject=Campus%20Crew%20Referral%20${code}&body=${encodeURIComponent(message)}`}>Email my code <span aria-hidden="true">↗</span></a>
           <small>Send the draft from your organizer email to operations@functionhour.com. Opening this page alone doesn’t register a referral.</small>
           <p><Link href="/organizer/pricing"><u>See organizer pricing and start an event</u></Link></p>

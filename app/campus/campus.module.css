@@ -54,3 +54,5 @@
   .art { width: min(80%, 320px); margin: auto; }
   .page h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
 }
+.rewards { background: #f6f0ff; scroll-margin-top: 6rem; }
+.rewards .terms { max-width: 70ch; margin-top: 2.5rem; }
