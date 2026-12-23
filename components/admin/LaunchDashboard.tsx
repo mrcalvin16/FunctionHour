@@ -10,6 +10,53 @@ type Overview = FunctionReturnType<typeof api.platformActivity.launchOverview> &
 };
 const money = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
+function Registrations({ members }: { members: Overview["members"] }) {
+  const [search, setSearch] = useState("");
+  const [role, setRole] = useState("All");
+  const [page, setPage] = useState(0);
+  const query = search.trim().toLowerCase();
+  const matches = members.filter(user =>
+    (role === "All" || user.organizer === (role === "Organizers")) &&
+    (user.name + " " + user.email).toLowerCase().includes(query)
+  );
+  const size = 10;
+  const current = Math.min(page, Math.max(0, Math.ceil(matches.length / size) - 1));
+  const start = current * size;
+  const organizers = members.filter(user => user.organizer).length;
+  return <section id="registrations" className="scroll-mt-20 rounded-2xl border bg-white p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-xl font-bold">New registrations</h2>
+      <input type="search" aria-label="Search registrations by name or email" placeholder="Search name or email"
+        className="w-full rounded-xl border px-3 py-2 text-sm sm:w-72" value={search}
+        onChange={e => { setSearch(e.target.value); setPage(0); }} />
+    </div>
+    <p className="mt-1 text-sm text-zinc-600">Newest first · Current account roles · Up to 2,000 registrations in the selected period</p>
+    <div className="my-4 flex flex-wrap gap-2">
+      {([["All", members.length], ["Attendees", members.length - organizers], ["Organizers", organizers]] as const).map(([label, count]) =>
+        <button key={label} type="button" aria-pressed={role === label} onClick={() => { setRole(label); setPage(0); }}
+          className="rounded-full border px-3 py-2 text-sm font-semibold aria-pressed:bg-violet-700 aria-pressed:text-white">{label} · {count}</button>)}
+    </div>
+    <ul className="divide-y">
+      {matches.slice(start, start + size).map(user => <li key={user.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_13rem]">
+        <div className="min-w-0"><p className="break-words font-semibold">{user.name}</p>
+          <p className="break-all text-sm text-zinc-600">{user.email || "Email unavailable"}</p></div>
+        <span className={user.organizer ? "w-fit rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-800" : "w-fit rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800"}>
+          {user.organizer ? "Organizer" : "Attendee"}</span>
+        <time className="col-span-2 text-sm text-zinc-600 sm:col-span-1 sm:text-right" dateTime={new Date(user.registeredAt).toISOString()}>
+          {new Date(user.registeredAt).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}
+        </time>
+      </li>)}
+    </ul>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span aria-live="polite">{matches.length ? `${start + 1}–${Math.min(start + size, matches.length)} of ${matches.length}` : "No matching registrations."}</span>
+      {matches.length > size && <div className="flex gap-4 font-semibold text-violet-700">
+        <button disabled={!current} className="disabled:text-zinc-400" onClick={() => setPage(current - 1)}>Previous</button>
+        <button disabled={start + size >= matches.length} className="disabled:text-zinc-400" onClick={() => setPage(current + 1)}>Next</button>
+      </div>}
+    </div>
+  </section>;
+}
+
 function Rankings({ title, rows }: { title: string; rows: { label: string; count: number }[] }) {
   return <section className="rounded-2xl border bg-white p-5">
     <h2 className="mb-4 text-lg font-bold">{title}</h2>
@@ -39,6 +86,7 @@ function Performance({ data }: { data: Overview }) {
       </div>
       <p className="mt-5 text-xs leading-5 text-zinc-300">USD purchases by payment date, including orders later refunded. Refunds reflect those orders to date. Fees are before costs and adjustments. Check-ins count recorded admissions, including repeat scans. {sales.missingFees > 0 && `Fee data missing on ${sales.missingFees} orders.`}</p>
     </section>
+    {data.members && <Registrations members={data.members} />}
     <Performance data={data} />
     <section className="rounded-2xl border bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Activity over time</h2>
@@ -92,7 +140,7 @@ export default function LaunchDashboard() {
     ["Page views", data.pageViews],
     ["Active in last 30 min", data.activeSessions30m],
     ["New registrations", data.registrations],
-    ["New organizers", data.organizers],
+    ["Organizers among signups", data.organizers],
     ["Onboarded new accounts", data.audience.onboarded], ["New accounts verified as hosts", data.audience.verified], ["New accounts with Stripe Connect", data.audience.connected], ["Real event views", data.engagement.views], ["Support requests", data.supportRequests],
     ["Potential negative feedback", data.negativeSignals],
     ["Unresolved negative reports", data.unresolvedNegative],

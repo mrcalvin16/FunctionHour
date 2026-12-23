@@ -107,6 +107,15 @@ export const launchOverview = query({
     const paidOrders = sales.filter(o => o.status === "paid");
     const countCta = (key: string) => ctas.filter(click => click.cta === key).length;
     const feedback = cases.filter(item => item.category === "other" && item.message.startsWith("[Product Feedback]"));
+    const owners = new Set(real.map(event => event.userId));
+    const members = registrations.map(user => {
+      const organizer = user.isOrganizer === true || user.role === "organizer" ||
+        Boolean(user.clerkId && owners.has(user.clerkId)) || Boolean(user.userId && owners.has(user.userId));
+      return {
+        id: user._id, name: user.name?.trim() || user.organizerName?.trim() || "Name unavailable",
+        email: user.email?.trim() || "", registeredAt: user._creationTime, organizer,
+      };
+    });
     const organizerIds = new Set(recentEvents.map(event => event.userId));
     const funnel = {
       browseClicks: countCta("browse_events"),
@@ -146,7 +155,7 @@ export const launchOverview = query({
       funnel, productFeedback: feedback.slice(0, 15).map(item => ({ id: item._id, message: item.message.slice(0, 300), status: item.status, createdAt: item.createdAt })),
       sessionEstimate: Math.min(visits.length, 5000), pageViews: visits.slice(0, 5000).reduce((n, v) => n + v.pageViews, 0),
       activeSessions30m: visits.filter(v => v.lastSeenAt >= now - 1800000).length,
-      registrations: registrations.length, organizers: registrations.filter(u => u.isOrganizer).length,
+      members, registrations: members.length, organizers: members.filter(u => u.organizer).length,
       supportRequests: cases.length, negativeSignals: negative.length,
       unresolvedNegative: negative.filter(item => item.status !== "resolved").length,
       urgent: cases.filter(item => item.priority === "urgent" && item.status !== "resolved").length,
