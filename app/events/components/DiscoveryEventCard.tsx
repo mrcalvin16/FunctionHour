@@ -1,5 +1,6 @@
 "use client";
 
+import SaveHeart from "./SaveHeart";
 import Link from "next/link";
 import EventImage from "./EventImage";
 import { eventDisplayDate } from "@/lib/attendeeDisplay";
@@ -16,7 +17,7 @@ type CardEvent = Listing & {
 type DiscoveryEventCardProps = {
   event: CardEvent;
   isSaved: boolean;
-  onToggleSave: () => void;
+  onToggleSave: () => void | Promise<boolean>;
 };
 
 function getOrganizerName(event: CardEvent) {
@@ -84,30 +85,7 @@ export default function DiscoveryEventCard({
           )}
         </div>
 
-        {event._id !== undefined && <button
-          type="button"
-          aria-label={isSaved ? `Remove ${event.name} from saved events` : `Save ${event.name}`}
-          aria-pressed={isSaved}
-          onClick={(clickEvent) => {
-            clickEvent.preventDefault();
-            clickEvent.stopPropagation();
-            onToggleSave();
-          }}
-          className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border text-xl shadow-lg  transition duration-200 active:scale-90 ${
-            isSaved
-              ? "scale-105 border-violet-300/70 bg-violet-600 text-white"
-              : "border-white/20 bg-black/55 text-white hover:scale-105 hover:bg-white hover:text-black"
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`transition-transform duration-200 ${
-              isSaved ? "scale-110" : ""
-            }`}
-          >
-            {isSaved ? "♥" : "♡"}
-          </span>
-        </button>}
+        {event._id !== undefined && <SaveHeart saved={isSaved} name={event.name} toggle={onToggleSave} />}
 
         <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
           <div className="discovery-event-schedule max-w-[72%] rounded-xl border border-violet-200 bg-white px-3 py-2 text-zinc-950 shadow-lg ">

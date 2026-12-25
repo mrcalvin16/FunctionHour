@@ -3,6 +3,7 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { getDiscoveryCityOptions } from "@/lib/discoveryCities";
+import ChevPeek from "./ChevPeek";
 import ExperienceUniverse from "./ExperienceUniverse";
 import { getEventCategory, type Listing } from "../eventPresentation";
 
@@ -90,6 +91,7 @@ export default function ExperienceHero({
                 placeholder="Search events, artists, or venues"
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-zinc-950 outline-none placeholder:text-zinc-600"
               />
+              {presentation === "universe" && !search && <ChevPeek />}
               {search && (
                 <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-700 hover:bg-zinc-100">
                   <X className="h-4 w-4" />

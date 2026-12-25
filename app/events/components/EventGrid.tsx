@@ -7,7 +7,7 @@ import { listingHref, type Listing } from "../eventPresentation";
 type EventGridProps = {
   events: Listing[];
   savedEventIds: Id<"events">[];
-  onToggleSave: (eventId: Id<"events">) => void;
+  onToggleSave: (eventId: Id<"events">) => void | Promise<boolean>;
 };
 
 export default function EventGrid({
@@ -42,7 +42,7 @@ export default function EventGrid({
             key={listingHref(event)}
             event={event}
             isSaved={event._id !== undefined && savedEventIds.includes(event._id)}
-            onToggleSave={() => { if (event._id !== undefined) onToggleSave(event._id); }}
+            onToggleSave={() => { if (event._id !== undefined) return onToggleSave(event._id); }}
           />
         ))}
       </div>
