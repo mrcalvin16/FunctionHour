@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
   Archive,
+  ChevronDown,
   CircleAlert,
   Globe2,
   Mail,
@@ -15,6 +16,8 @@ import {
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { useEventCommandCenter } from "./EventCommandCenter";
+
+const composerField = "mt-2 w-full rounded-xl border border-zinc-400 bg-white text-base text-zinc-950 caret-violet-700 [color-scheme:light] placeholder:text-zinc-600 focus:border-violet-600 focus:ring-2 focus:ring-violet-200";
 
 type MessageChannel = "event_page" | "email";
 type MessageAudience =
@@ -241,55 +244,58 @@ export default function EventMessagesWorkspace() {
 
           {channel === "email" ? (
             <div className="mt-5">
-              <label className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
+              <label htmlFor="composer-audience" className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
                 Audience
               </label>
-              <select
-                value={audience}
-                onChange={(event) =>
-                  setAudience(
-                    event.target.value as MessageAudience
-                  )
-                }
-                className="mt-2 min-h-12 w-full rounded-xl border border-white/20 bg-[#171421] px-4 text-sm font-bold text-white outline-none focus:border-violet-300"
-              >
-                {(workspace?.audiences ?? []).map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.label} · {item.emailReachable} reachable emails
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select id="composer-audience"
+                  value={audience}
+                  onChange={(event) =>
+                    setAudience(
+                      event.target.value as MessageAudience
+                    )
+                  }
+                  className={`${composerField} min-h-12 appearance-none pl-4 pr-10 font-semibold`}
+                >
+                  {(workspace?.audiences ?? []).map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label} · {item.emailReachable} reachable emails
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-8 h-5 w-5 -translate-y-1/2 text-zinc-700" />
+              </div>
               <p className="mt-2 text-[10px] leading-5 text-amber-200">
                 Email delivery is not connected. This campaign will remain a draft for {selectedAudience?.emailReachable ?? 0} reachable recipients.
               </p>
             </div>
           ) : null}
 
-          <label className="mt-5 block text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
+          <label htmlFor="composer-subject" className="mt-5 block text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
             Subject
           </label>
-          <input
+          <input id="composer-subject"
             value={subject}
             maxLength={120}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Important update for your guests"
-            className="mt-2 min-h-12 w-full rounded-xl border border-white/20 bg-[#171421] px-4 text-sm font-bold text-white outline-none placeholder:text-zinc-400 focus:border-violet-300"
+            className={`${composerField} min-h-12 px-4 font-semibold`}
           />
 
           <div className="mt-5 flex items-center justify-between gap-4">
-            <label className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
+            <label htmlFor="composer-message" className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
               Message
             </label>
             <span className="text-[9px] font-bold tabular-nums text-zinc-400">
               {body.length.toLocaleString()} / 2,000
             </span>
           </div>
-          <textarea
+          <textarea id="composer-message"
             value={body}
             maxLength={2_000}
             onChange={(event) => setBody(event.target.value)}
             placeholder="Share schedule, venue, entry, or weather details..."
-            className="mt-2 min-h-44 w-full resize-y rounded-xl border border-white/20 bg-[#171421] p-4 text-sm leading-6 text-white outline-none placeholder:text-zinc-400 focus:border-violet-300"
+            className={`${composerField} min-h-44 resize-y p-4 leading-6`}
           />
 
           <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -419,7 +425,7 @@ function ChannelButton({
         active ? "text-violet-200" : "text-zinc-400"
         }`}
       />
-      <p className="mt-3 text-xs font-black text-zinc-200">
+      <p className="mt-3 text-xs font-black text-zinc-900">
         {title}
       </p>
       <p className="mt-1 text-[10px] font-bold text-zinc-400">
@@ -453,7 +459,7 @@ function MessageCard({
     <article className="rounded-2xl border border-white/[0.07] bg-black/30 p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate text-xs font-black text-zinc-200">
+          <p className="truncate text-xs font-black text-zinc-900">
             {message.subject}
           </p>
           <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.13em] text-zinc-400">
