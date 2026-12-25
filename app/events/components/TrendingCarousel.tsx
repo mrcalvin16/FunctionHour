@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import SaveHeart from "./SaveHeart";
 import Link from "next/link";
 import EventImage from "./EventImage";
 import { formatEventDate, getTicketListingLabel, getEventLocation, type DiscoveryEvent } from "../eventPresentation";
@@ -10,7 +11,7 @@ type Props = {
   city: string;
   events: DiscoveryEvent[];
   savedEventIds: Id<"events">[];
-  onToggleSave: (id: Id<"events">) => void;
+  onToggleSave: (id: Id<"events">) => void | Promise<boolean>;
 };
 
 export default function TrendingCarousel({
@@ -64,9 +65,7 @@ export default function TrendingCarousel({
                   <EventImage storageId={event.imageStorageId} imageUrl={event.imageUrl} alt="" />
                 </Link>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
-                <button type="button" aria-label={isSaved ? `Remove ${event.name} from saved events` : `Save ${event.name}`} aria-pressed={isSaved} onClick={() => onToggleSave(event._id)} className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border text-lg  ${isSaved ? "border-violet-300 bg-violet-600 text-white" : "border-white/20 bg-black/55 text-white hover:bg-white hover:text-black"}`}>
-                  {isSaved ? "♥" : "♡"}
-                </button>
+                <SaveHeart compact saved={isSaved} name={event.name} toggle={() => onToggleSave(event._id)} />
               </div>
 
               <div className="p-4">

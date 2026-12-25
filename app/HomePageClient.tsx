@@ -46,8 +46,8 @@ export default function HomePage() {
   }, [category, city, events, myEvents, quickFilter, search, view]);
 
   async function toggleSavedEvent(eventId: Id<"events">) {
-    try { await toggleSaved({ eventId }); }
-    catch (error) { console.error("Failed to toggle saved event:", error); }
+    try { await toggleSaved({ eventId }); return true; }
+    catch (error) { console.error("Failed to toggle saved event:", error); return false; }
   }
 
   return (
