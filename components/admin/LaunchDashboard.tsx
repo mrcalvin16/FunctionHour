@@ -86,8 +86,6 @@ function Performance({ data }: { data: Overview }) {
       </div>
       <p className="mt-5 text-xs leading-5 text-zinc-300">USD purchases by payment date, including orders later refunded. Refunds reflect those orders to date. Fees are before costs and adjustments. Check-ins count recorded admissions, including repeat scans. {sales.missingFees > 0 && `Fee data missing on ${sales.missingFees} orders.`}</p>
     </section>
-    {data.members && <Registrations members={data.members} />}
-    <Performance data={data} />
     <section className="rounded-2xl border bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Activity over time</h2>
         <a download={data.limited || merch.limited ? "FunctionHour-partial.csv" : "FunctionHour-trend.csv"} href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)} className="text-sm font-bold text-violet-700">Export trend CSV ↓</a></div>
@@ -165,6 +163,8 @@ export default function LaunchDashboard() {
     </div>}
     {(data.limited || data.engagement.limited) && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Partial data. Some tables reached their read limits. Rankings, trends and totals may be understated.</p>}
     <p className="text-sm text-zinc-600">Sessions are estimates. Page views are cumulative for sessions first seen in this period. Counts only include consented tracked sessions and begin after deployment. The 30-minute figure is recent activity, not a live concurrent-user count. Complaint categories are warning signals, not automated sentiment analysis.</p>
+    {data.members && <Registrations members={data.members} />}
+    <Performance data={data} />
     <section className="rounded-2xl border bg-white p-5">
       <h2 className="text-xl font-bold">Conversion signals</h2>
       <p className="mt-1 text-sm text-zinc-600">Period totals: clicks and completed purchases are different measurements, not a single deduplicated user funnel.</p>
